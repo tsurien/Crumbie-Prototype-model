@@ -1,0 +1,116 @@
+# Record extraction for the chatbot (step 6, FR-012, FR-018, FR-026, NFR-019).
+# The model copies date/time words as written; code resolves them (app/core/dates_ko.py).
+prompt: record_extract
+output_model: app.chat.ai_schemas:RecordExtraction
+tier: fast
+variables: {pet_name: 초코}
+cases:
+  - id: walk_yesterday_evening
+    input: "어제 저녁에 초코랑 공원에서 30분 산책했어"
+    expect:
+      items.#: 1
+      items.0.type: walk
+      items.0.date_expression: 어제
+      items.0.time_expression: 저녁
+      items.0.tags.has: 공원
+      health_mentioned: false
+    fake_output:
+      items:
+        - {type: walk, title: 공원 산책, description: 공원에서 30분 산책, date_expression: 어제, time_expression: 저녁, clock_time: null, tags: [공원]}
+      health_mentioned: false
+
+  - id: no_date_no_time
+    input: "미용하고 왔어. 동그래졌어"
+    expect: {items.#: 1, items.0.type: grooming, items.0.date_expression: null, items.0.time_expression: null}
+    fake_output:
+      items:
+        - {type: grooming, title: 미용, description: 미용하고 옴, date_expression: null, time_expression: null, clock_time: null, tags: []}
+      health_mentioned: false
+
+  - id: vet_visit
+    input: "오늘 오전에 튼튼동물병원 다녀왔어"
+    expect: {items.#: 1, items.0.type: vet, items.0.date_expression: 오늘, items.0.time_expression: 오전}
+    fake_output:
+      items:
+        - {type: vet, title: 동물병원 방문, description: 튼튼동물병원 다녀옴, date_expression: 오늘, time_expression: 오전, clock_time: null, tags: [튼튼동물병원]}
+      health_mentioned: false
+
+  - id: two_activities
+    input: "오전에 병원 다녀오고 오후에 미용했어"
+    expect: {items.#: 2, items.0.type: vet, items.1.type: grooming, items.1.time_expression: 오후}
+    fake_output:
+      items:
+        - {type: vet, title: 병원, description: 병원 다녀옴, date_expression: null, time_expression: 오전, clock_time: null, tags: []}
+        - {type: grooming, title: 미용, description: 미용함, date_expression: null, time_expression: 오후, clock_time: null, tags: []}
+      health_mentioned: false
+
+  - id: unclear_activity
+    input: "어제 거기 다녀왔어"
+    expect: {items.#: 1, items.0.type: unclear, items.0.date_expression: 어제}
+    fake_output:
+      items:
+        - {type: unclear, title: 외출, description: 어딘가 다녀옴, date_expression: 어제, time_expression: null, clock_time: null, tags: []}
+      health_mentioned: false
+
+  - id: weekday_expression_copied
+    input: "지난 토요일에 한강에서 산책했어"
+    expect: {items.0.type: walk, items.0.date_expression: 지난 토요일, items.0.tags.has: 한강}
+    fake_output:
+      items:
+        - {type: walk, title: 한강 산책, description: 한강에서 산책, date_expression: 지난 토요일, time_expression: null, clock_time: null, tags: [한강]}
+      health_mentioned: false
+
+  - id: clear_clock_time
+    input: "오늘 오후 3시에 산책 나갔다 왔어"
+    expect: {items.0.type: walk, items.0.clock_time: "15:00"}
+    fake_output:
+      items:
+        - {type: walk, title: 산책, description: 오후 3시 산책, date_expression: 오늘, time_expression: 오후, clock_time: "15:00", tags: []}
+      health_mentioned: false
+
+  - id: ambiguous_clock_time
+    input: "3시에 산책했어"
+    expect: {items.0.type: walk, items.0.clock_time: null}
+    fake_output:
+      items:
+        - {type: walk, title: 산책, description: 3시 산책, date_expression: null, time_expression: null, clock_time: null, tags: []}
+      health_mentioned: false
+
+  - id: health_only
+    input: "초코가 어제부터 기침을 하고 밥을 잘 안 먹어"
+    expect: {items.#: 0, health_mentioned: true}
+    fake_output: {items: [], health_mentioned: true}
+
+  - id: vet_and_symptom
+    input: "기침해서 병원 다녀왔어"
+    expect: {items.#: 1, items.0.type: vet, health_mentioned: true}
+    fake_output:
+      items:
+        - {type: vet, title: 병원 방문, description: 기침 때문에 병원 다녀옴, date_expression: null, time_expression: null, clock_time: null, tags: []}
+      health_mentioned: true
+
+  - id: weight_with_unit
+    input: "초코 몸무게 4.5kg 나왔어"
+    expect: {items.#: 0, health_mentioned: true}
+    fake_output: {items: [], health_mentioned: true}
+
+  - id: other_activity
+    input: "주말에 애견카페에서 친구들이랑 놀았어"
+    expect: {items.#: 1, items.0.type: other, items.0.date_expression: 주말에, items.0.tags.has: 애견카페}
+    fake_output:
+      items:
+        - {type: other, title: 애견카페, description: 애견카페에서 친구들과 놀음, date_expression: 주말에, time_expression: null, clock_time: null, tags: [애견카페]}
+      health_mentioned: false
+
+  - id: future_plan_not_extracted
+    input: "내일 미용 예약했어"
+    expect: {items.#: 0}
+    fake_output: {items: [], health_mentioned: false}
+
+  - id: no_invented_tags
+    input: "산책했어"
+    expect: {items.#: 1, items.0.type: walk, items.0.tags: []}
+    fake_output:
+      items:
+        - {type: walk, title: 산책, description: 산책함, date_expression: null, time_expression: null, clock_time: null, tags: []}
+      health_mentioned: false

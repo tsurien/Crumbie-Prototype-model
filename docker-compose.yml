@@ -1,0 +1,107 @@
+# Local development stack. Values come from .env (copy .env.example); defaults below are
+# used when .env is missing (e.g. in CI).
+name: crumbie
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-crumbie}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crumbie}
+      POSTGRES_DB: ${POSTGRES_DB:-crumbie}
+      TZ: UTC
+    ports:
+      # Change POSTGRES_PORT in .env if 5432 is taken by a locally installed Postgres.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ images keep data under /var/lib/postgresql/<major>/docker.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: crumbie-proto-backend:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside the compose network the DB and mail server are reached by service name.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      SMTP_HOST: ${CRUMBIE_DOCKER_SMTP_HOST:-mailpit}
+      SMTP_PORT: ${CRUMBIE_DOCKER_SMTP_PORT:-1025}
+    volumes:
+      # Uploaded photos (STORAGE_LOCAL_PATH=./data/storage inside the container).
+      - storage:/app/data/storage
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notification-worker:
+    image: crumbie-proto-backend:local
+    command: ["python", "-m", "app.notifications.worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      SMTP_HOST: ${CRUMBIE_DOCKER_SMTP_HOST:-mailpit}
+      SMTP_PORT: ${CRUMBIE_DOCKER_SMTP_PORT:-1025}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  diary-worker:
+    image: crumbie-proto-backend:local
+    command: ["python", "-m", "app.diaries.worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: crumbie-proto-frontend:local
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

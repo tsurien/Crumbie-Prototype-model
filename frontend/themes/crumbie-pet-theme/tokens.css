@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Crumbie Pet Theme — "Scrapbook" Design Tokens
+   모눈 종이 위에 폴라로이드 사진을 붙이고, 마스킹테이프와 형광펜, 손글씨로 꾸민 추억 앨범.
+   사용법: app/layout.tsx 에서 import "../themes/crumbie-pet-theme/tokens.css";
+   규칙 문서: ./SKILL.md
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Ink (주색: 네이비 잉크) ---- */
+  --color-primary: #22305a; /* 버튼·링크·활성 상태 (흰 글자 대비 12.9:1) */
+  --color-primary-hover: #33447a;
+  --color-primary-soft: #e6ecf8; /* 선택 상태, 사용자 말풍선 */
+  --color-on-primary: #ffffff;
+  --color-primary-400: #ff7ea6; /* 장식용 핑크 마커: AI 제안 점선, 강조 밑줄 */
+
+  /* ---- Stickers / tape / marker (장식 전용, 글자색으로 쓰지 않음) ---- */
+  --color-tape-pink: rgba(255, 158, 187, 0.72);
+  --color-tape-sky: rgba(143, 211, 255, 0.72);
+  --color-tape-yellow: rgba(255, 224, 122, 0.8);
+  --color-highlight: #ffe07a; /* 형광펜 */
+  --color-sticker-pink: #ff9ebb;
+  --color-sticker-sky: #8fd3ff;
+  --color-sticker-yellow: #ffe07a;
+  --color-sticker-mint: #9ee6c3;
+
+  --color-secondary: #2f7d5b;
+  --color-secondary-soft: #e3f4ec;
+  --color-accent: #2f6fd6;
+  --color-accent-soft: #e4eefc;
+
+  /* ---- Paper & text ---- */
+  --color-bg: #fbfcff; /* 모눈 종이 */
+  --color-paper-grid: #e8eef9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f6fc;
+  --color-text: #22305a;
+  --color-text-muted: #5b6785; /* 흰 바탕 대비 5.6:1 */
+  --color-border: #d5dcea;
+  --color-border-strong: #22305a;
+  --color-focus: #2f6fd6;
+  --color-memorial: #a39a8c;
+
+  /* ---- Status ---- */
+  --color-success: #2f7d5b;
+  --color-warning: #9a6a00;
+  --color-danger: #c4314b;
+  --color-info: #2f6fd6;
+
+  /* ---- Activity categories ---- */
+  --cat-walk: #3f9a5a;
+  --cat-meal: #d99a1e;
+  --cat-play: #ff6f91;
+  --cat-grooming: #b065c9;
+  --cat-daycare: #6b7fe0;
+  --cat-vet: #1d9aa8;
+  --cat-health: #7a7f96;
+  --cat-schedule: #2f6fd6;
+
+  /* ---- Pet identity (색각이상 검증 통과 세트, 이름 라벨 병기 필수) ---- */
+  --pet-1: #d9733a;
+  --pet-2: #3f7fd0;
+  --pet-3: #3f9a5a;
+  --pet-4: #c0508a;
+  --pet-5: #b8901a;
+  --pet-6: #1d9aa8;
+
+  /* ---- Typography ---- */
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-display: "Gaegu", "Pretendard Variable", sans-serif; /* 제목·브랜드 (손글씨 마커) */
+  --font-hand: "Nanum Pen Script", "Gaegu", cursive; /* 사진 코멘트·다이어리 본문 */
+  --font-diary: var(--font-hand);
+
+  --text-display: 700 2.25rem/1.2 var(--font-display);
+  --text-h1: 700 1.75rem/1.25 var(--font-display);
+  --text-h2: 700 1.125rem/1.4 var(--font-sans);
+  --text-h3: 600 1rem/1.45 var(--font-sans);
+  --text-body: 400 0.9375rem/1.6 var(--font-sans);
+  --text-small: 400 0.8125rem/1.5 var(--font-sans);
+  --text-tiny: 600 0.6875rem/1.4 var(--font-sans);
+  --text-hand: 400 1.375rem/1.35 var(--font-hand);
+
+  /* ---- Spacing (4px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ---- Radius: 종이를 자른 듯 살짝만 둥글게 ---- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 9999px; /* 아바타·스티커 전용 */
+
+  /* ---- Shadow: 종이 카드는 그림자 없음, 붙인 사진만 살짝 들뜸 ---- */
+  --shadow-sm: none;
+  --shadow-md: 0 2px 0 var(--color-border-strong);
+  --shadow-lg: 0 12px 32px rgba(34, 48, 90, 0.18);
+  --shadow-photo: 0 1px 2px rgba(34, 48, 90, 0.12), 0 8px 16px -8px rgba(34, 48, 90, 0.35);
+
+  /* ---- Motion ---- */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Layout ---- */
+  --layout-max: 1080px;
+  --layout-chat-max: 720px;
+  --tap-min: 44px;
+  --grid-size: 20px;
+}
+
+/* ---- Dark mode: 밤의 네이비 노트 ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-primary: #a9c8ff;
+    --color-primary-hover: #c4d9ff;
+    --color-primary-soft: #26335a;
+    --color-on-primary: #121829;
+    --color-primary-400: #ff8fb3;
+    --color-highlight: rgba(255, 224, 122, 0.35);
+    --color-secondary: #8fd6b2;
+    --color-secondary-soft: #1d3a30;
+    --color-accent: #8cb8ff;
+    --color-accent-soft: #1f2c4a;
+    --color-bg: #121829;
+    --color-paper-grid: #1b2338;
+    --color-surface: #1a2238;
+    --color-surface-muted: #222b45;
+    --color-text: #e8ecf7;
+    --color-text-muted: #a3aecb;
+    --color-border: #2e3956;
+    --color-border-strong: #a3aecb;
+    --color-focus: #8cb8ff;
+    --color-memorial: #8a8478;
+    --color-success: #8fd6b2;
+    --color-warning: #e8c060;
+    --color-danger: #ff8a9c;
+    --color-info: #8cb8ff;
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-photo: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #a9c8ff;
+  --color-primary-hover: #c4d9ff;
+  --color-primary-soft: #26335a;
+  --color-on-primary: #121829;
+  --color-primary-400: #ff8fb3;
+  --color-highlight: rgba(255, 224, 122, 0.35);
+  --color-secondary: #8fd6b2;
+  --color-secondary-soft: #1d3a30;
+  --color-accent: #8cb8ff;
+  --color-accent-soft: #1f2c4a;
+  --color-bg: #121829;
+  --color-paper-grid: #1b2338;
+  --color-surface: #1a2238;
+  --color-surface-muted: #222b45;
+  --color-text: #e8ecf7;
+  --color-text-muted: #a3aecb;
+  --color-border: #2e3956;
+  --color-border-strong: #a3aecb;
+  --color-focus: #8cb8ff;
+  --color-memorial: #8a8478;
+  --color-success: #8fd6b2;
+  --color-warning: #e8c060;
+  --color-danger: #ff8a9c;
+  --color-info: #8cb8ff;
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-photo: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 16px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Base: 모눈 종이 배경 ---- */
+html,
+body {
+  background-color: var(--color-bg);
+  background-image: linear-gradient(var(--color-paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  color: var(--color-text);
+  font: var(--text-body);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+.next/
+
+# Ruff and other local tooling caches
+.ruff_cache/
+.mypy_cache/
+
+# Local databases, logs, and coverage reports
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.coverage
+htmlcov/
